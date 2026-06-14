@@ -1,0 +1,15 @@
+{
+  "buildCommand": "echo done",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/yorum", "destination": "/api/yorum" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
+}

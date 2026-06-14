@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doğrucu Astrolog — Yıldızlar Yalan Söylemez, Ama Sen Kendine Söylüyorsun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg: #F5F0E1; --bg-dark: #EDE6D0; --text: #2C2416;
+      --red: #8B0000; --red-light: #A52A2A;
+      --gold: #C4953A; --gold-light: #D4AA4F; --gold-dark: #8B6914;
+      --cream: #FFF8E7; --shadow: rgba(44,36,22,0.15);
+      --pink: #C44B8B; --blue: #4B6BC4;
+    }
+
+    body {
+      font-family: 'Crimson Text', Georgia, serif;
+      background-color: var(--bg); color: var(--text); min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(196,149,58,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(139,0,0,0.05) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C4953A' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ===== CİNSİYET MODAL ===== */
+    .cinsiyet-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; backdrop-filter: blur(4px);
+    }
+    .cinsiyet-overlay.hidden { display: none; }
+    .cinsiyet-modal {
+      background: var(--cream); border: 3px solid var(--gold);
+      border-radius: 20px; padding: 2.5rem 2rem; text-align: center;
+      max-width: 400px; width: 90%; box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+      animation: fadeIn 0.4s ease;
+    }
+    .cinsiyet-modal h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--red); font-size: 1.8rem; margin-bottom: 0.5rem;
+    }
+    .cinsiyet-modal p {
+      color: var(--gold-dark); font-style: italic; margin-bottom: 1.5rem; font-size: 1rem;
+    }
+    .cinsiyet-btns { display: flex; gap: 1rem; justify-content: center; }
+    .cinsiyet-btn {
+      flex: 1; padding: 1.2rem 1rem; border: 3px solid var(--gold);
+      border-radius: 14px; cursor: pointer; font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.1rem; font-weight: 700; transition: all 0.25s ease;
+      background: var(--cream); color: var(--text);
+    }
+    .cinsiyet-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px var(--shadow); }
+    .cinsiyet-btn.erkek:hover { border-color: var(--blue); background: #EEF2FF; }
+    .cinsiyet-btn.kadin:hover { border-color: var(--pink); background: #FFF0F5; }
+    .cinsiyet-btn .cinsiyet-icon { font-size: 2.5rem; display: block; margin-bottom: 0.3rem; }
+
+    /* ===== HEADER ===== */
+    header {
+      text-align: center; padding: 2rem 1rem 1rem;
+      border-bottom: 3px double var(--gold);
+      background: linear-gradient(180deg, var(--cream) 0%, var(--bg) 100%);
+    }
+    .header-symbol { font-size: 2.5rem; display: block; margin-bottom: 0.2rem; }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.2rem; font-weight: 900; color: var(--red);
+      text-shadow: 1px 1px 0 rgba(196,149,58,0.3); line-height: 1.1;
+    }
+    .subtitle {
+      font-style: italic; color: var(--gold-dark); font-size: 1rem; margin-top: 0.4rem;
+    }
+    .cinsiyet-badge {
+      display: inline-block; margin-top: 0.5rem; padding: 0.2rem 0.8rem;
+      border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cinsiyet-badge.erkek { background: var(--blue); color: #fff; }
+    .cinsiyet-badge.kadin { background: var(--pink); color: #fff; }
+    .cinsiyet-badge:hover { opacity: 0.8; }
+
+    /* ===== KATEGORİ TAB ===== */
+    .kategori-bar {
+      display: flex; justify-content: center; gap: 0;
+      margin: 1rem auto 0; max-width: 600px;
+      border: 2px solid var(--gold); border-radius: 8px; overflow: hidden;
+    }
+    .kategori-btn {
+      flex: 1; padding: 0.6rem 0.5rem;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.85rem; font-weight: 700; border: none; cursor: pointer;
+      background: var(--cream); color: var(--text); transition: all 0.25s ease;
+      border-right: 1px solid var(--gold);
+    }
+    .kategori-btn:last-child { border-right: none; }
+    .kategori-btn:hover { background: var(--gold-light); color: #fff; }
+    .kategori-btn.active { background: var(--red); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+
+    /* ===== BURÇ GRID ===== */
+    .burc-grid {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 0.7rem;
+      max-width: 700px; margin: 1.2rem auto; padding: 0 1rem;
+    }
+    .burc-card {
+      background: var(--cream); border: 2px solid transparent; border-radius: 12px;
+      padding: 0.7rem 0.3rem; text-align: center; cursor: pointer;
+      transition: all 0.25s ease; box-shadow: 0 2px 8px var(--shadow);
+    }
+    .burc-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px var(--shadow); border-color: var(--gold); }
+    .burc-card.active {
+      border-color: var(--red); background: linear-gradient(135deg, var(--cream) 0%, #FFF0D0 100%);
+      box-shadow: 0 4px 16px rgba(139,0,0,0.2); transform: translateY(-2px);
+    }
+    .burc-emoji { font-size: 1.8rem; display: block; margin-bottom: 0.15rem; }
+    .burc-name { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 0.75rem; color: var(--red); }
+    .burc-date { font-size: 0.6rem; color: var(--gold-dark); margin-top: 0.1rem; }
+
+    /* ===== UYUM BÖLÜMÜ ===== */
+    .uyum-section {
+      max-width: 700px; margin: 1rem auto 0; padding: 0 1rem;
+      display: none;
+    }
+    .uyum-section.visible { display: block; }
+    .uyum-picker {
+      background: var(--cream); border: 2px solid var(--gold); border-radius: 12px;
+      padding: 1.2rem; text-align: center; box-shadow: 0 2px 12px var(--shadow);
+    }
+    .uyum-picker h3 {
+      font-family: 'Playfair Display', Georgia, serif; color: var(--red);
+      font-size: 1.1rem; margin-bottom: 0.8rem;
+    }
+    .uyum-select-wrapper {
+      display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .uyum-label {
+      font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+      font-size: 1rem; color: var(--gold-dark);
+    }
+    .uyum-select {
+      padding: 0.5rem 1rem; font-family: 'Crimson Text', Georgia, serif;
+      font-size: 1rem; border: 2px solid var(--gold); border-radius: 8px;
+      background: #fff; color: var(--text); cursor: pointer; min-width: 160px;
+    }
+    .uyum-select:focus { outline: none; border-color: var(--red); }
+    .uyum-heart { font-size: 1.5rem; animation: heartbeat 1.5s ease infinite; }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* ===== BURÇ TANIMI ===== */
+    .burc-tanim {
+      margin-bottom: 1rem; border: 1px solid rgba(196,149,58,0.3);
+      border-radius: 10px; overflow: hidden; background: rgba(196,149,58,0.05);
+    }
+    .tanim-toggle {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.7rem 1rem; cursor: pointer;
+      font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+      font-size: 0.9rem; color: var(--gold-dark); transition: background 0.2s;
+    }
+    .tanim-toggle:hover { background: rgba(196,149,58,0.1); }
+    .tanim-arrow { transition: transform 0.3s; font-size: 0.7rem; }
+    .burc-tanim.open .tanim-arrow { transform: rotate(180deg); }
+    .tanim-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease; padding: 0 1rem;
+    }
+    .burc-tanim.open .tanim-body { max-height: 800px; padding: 0 1rem 1rem; }
+    .tanim-body p { font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.5rem; }
+
+    /* ===== YORUM BÖLÜMÜ ===== */
+    .yorum-section { max-width: 700px; margin: 0 auto 3rem; padding: 0 1rem; }
+    .yorum-card {
+      display: none; background: var(--cream); border: 2px solid var(--gold);
+      border-radius: 16px; padding: 1.5rem;
+      box-shadow: 0 4px 24px var(--shadow); position: relative; overflow: hidden;
+    }
+    .yorum-card::before {
+      content: '✦'; position: absolute; top: -20px; right: -10px;
+      font-size: 8rem; color: var(--gold); opacity: 0.07; pointer-events: none;
+    }
+    .yorum-card.visible { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+    .yorum-header {
+      display: flex; align-items: center; gap: 0.8rem;
+      margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 2px dotted var(--gold);
+    }
+    .yorum-header-emoji { font-size: 2.2rem; }
+    .yorum-header-text h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--red); }
+    .yorum-header-text .yorum-kategori { font-style: italic; color: var(--gold-dark); font-size: 0.9rem; }
+    .yorum-body { font-size: 1.05rem; line-height: 1.75; white-space: pre-wrap; }
+    .yorum-body p { margin-bottom: 0.7rem; }
+    .yorum-footer {
+      display: flex; gap: 0.5rem; justify-content: flex-end;
+      margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid rgba(196,149,58,0.3);
+    }
+    .btn-action {
+      padding: 0.45rem 1rem; font-family: 'Crimson Text', Georgia, serif;
+      font-size: 0.9rem; border: 2px solid var(--gold); border-radius: 8px;
+      cursor: pointer; transition: all 0.2s ease; background: var(--cream); color: var(--text);
+    }
+    .btn-action:hover { background: var(--gold); color: #fff; }
+    .btn-action.twitter { background: #000; color: #fff; border-color: #000; }
+    .btn-action.twitter:hover { background: #333; }
+    .btn-action.primary { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-action.primary:hover { background: var(--red-light); }
+
+    /* ===== LOADING ===== */
+    .loading { text-align: center; padding: 2rem; }
+    .loading .crystal-ball { font-size: 3rem; animation: wobble 1.5s ease-in-out infinite; display: inline-block; }
+    @keyframes wobble { 0%,100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.1); } }
+    .loading-text { font-style: italic; color: var(--gold-dark); margin-top: 0.5rem; }
+
+    /* ===== KAYNAK TAG ===== */
+    .kaynak-tag {
+      display: inline-block; padding: 0.2rem 0.5rem; font-size: 0.65rem;
+      border-radius: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .kaynak-tag.gemini { background: linear-gradient(135deg,#4285F4,#9B72CB); color: #fff; }
+    .kaynak-tag.template { background: var(--gold); color: #fff; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center; padding: 2rem 1rem;
+      border-top: 3px double var(--gold); font-style: italic;
+      color: var(--gold-dark); font-size: 0.85rem;
+    }
+    footer .warning { font-size: 0.7rem; margin-top: 0.4rem; opacity: 0.7; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--red); color: #fff; padding: 0.7rem 1.3rem;
+      border-radius: 8px; font-family: 'Crimson Text', Georgia, serif;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3); transition: transform 0.3s ease; z-index: 1000;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.6rem; }
+      .header-symbol { font-size: 2rem; }
+      .subtitle { font-size: 0.85rem; }
+      .burc-grid { grid-template-columns: repeat(3,1fr); gap: 0.5rem; }
+      .burc-emoji { font-size: 1.5rem; }
+      .burc-name { font-size: 0.7rem; }
+      .burc-date { font-size: 0.55rem; }
+      .yorum-card { padding: 1rem; }
+      .yorum-body { font-size: 0.95rem; }
+      .kategori-btn { font-size: 0.75rem; padding: 0.5rem 0.3rem; }
+      .cinsiyet-modal { padding: 1.5rem 1.2rem; }
+      .uyum-select-wrapper { flex-direction: column; }
+    }
+    @media (max-width: 380px) {
+      .burc-grid { gap: 0.4rem; padding: 0 0.5rem; }
+      .burc-card { padding: 0.5rem 0.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CİNSİYET SEÇİM MODALI -->
+  <div class="cinsiyet-overlay" id="cinsiyetOverlay">
+    <div class="cinsiyet-modal">
+      <span style="font-size:3rem;display:block;margin-bottom:0.3rem">🔮</span>
+      <h2>Hoş Geldin, Cesur Ruh!</h2>
+      <p>Yıldızlar seni tanımak istiyor — ama önce bir soru...</p>
+      <div class="cinsiyet-btns">
+        <button class="cinsiyet-btn erkek" onclick="window.__cinsiyetSec('erkek')">
+          <span class="cinsiyet-icon">♂️</span>
+          Erkek
+        </button>
+        <button class="cinsiyet-btn kadin" onclick="window.__cinsiyetSec('kadin')">
+          <span class="cinsiyet-icon">♀️</span>
+          Kadın
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <span class="header-symbol">🔮</span>
+    <h1>Doğrucu Astrolog</h1>
+    <p class="subtitle">Yıldızlar yalan söylemez — ama sen kendine söylüyorsun.</p>
+    <span class="cinsiyet-badge hidden" id="cinsiyetBadge" onclick="window.__cinsiyetDegistir()"></span>
+
+    <div class="kategori-bar">
+      <button class="kategori-btn active" data-kategori="gunluk">☀️ Günlük</button>
+      <button class="kategori-btn" data-kategori="ask">💔 Aşk</button>
+      <button class="kategori-btn" data-kategori="is">💼 İş</button>
+      <button class="kategori-btn" data-kategori="uyum">💕 Uyum</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="burc-grid" id="burcGrid">
+      <div class="burc-card" data-burc="koc"><span class="burc-emoji">♈</span><span class="burc-name">Koç</span><span class="burc-date">21 Mar – 19 Nis</span></div>
+      <div class="burc-card" data-burc="boga"><span class="burc-emoji">♉</span><span class="burc-name">Boğa</span><span class="burc-date">20 Nis – 20 May</span></div>
+      <div class="burc-card" data-burc="ikizler"><span class="burc-emoji">♊</span><span class="burc-name">İkizler</span><span class="burc-date">21 May – 20 Haz</span></div>
+      <div class="burc-card" data-burc="yengec"><span class="burc-emoji">♋</span><span class="burc-name">Yengeç</span><span class="burc-date">21 Haz – 22 Tem</span></div>
+      <div class="burc-card" data-burc="aslan"><span class="burc-emoji">♌</span><span class="burc-name">Aslan</span><span class="burc-date">23 Tem – 22 Ağu</span></div>
+      <div class="burc-card" data-burc="basak"><span class="burc-emoji">♍</span><span class="burc-name">Başak</span><span class="burc-date">23 Ağu – 22 Eyl</span></div>
+      <div class="burc-card" data-burc="terazi"><span class="burc-emoji">♎</span><span class="burc-name">Terazi</span><span class="burc-date">23 Eyl – 22 Eki</span></div>
+      <div class="burc-card" data-burc="akrep"><span class="burc-emoji">♏</span><span class="burc-name">Akrep</span><span class="burc-date">23 Eki – 21 Kas</span></div>
+      <div class="burc-card" data-burc="yay"><span class="burc-emoji">♐</span><span class="burc-name">Yay</span><span class="burc-date">22 Kas – 21 Ara</span></div>
+      <div class="burc-card" data-burc="oglak"><span class="burc-emoji">♑</span><span class="burc-name">Oğlak</span><span class="burc-date">22 Ara – 19 Oca</span></div>
+      <div class="burc-card" data-burc="kova"><span class="burc-emoji">♒</span><span class="burc-name">Kova</span><span class="burc-date">20 Oca – 18 Şub</span></div>
+      <div class="burc-card" data-burc="balik"><span class="burc-emoji">♓</span><span class="burc-name">Balık</span><span class="burc-date">19 Şub – 20 Mar</span></div>
+    </div>
+
+    <!-- UYUM DROPDOWN (uyum tab seçilince görünür) -->
+    <div class="uyum-section" id="uyumSection">
+      <div class="uyum-picker">
+        <h3 id="uyumBaslik">Kimin kalbini kıracaksın bugün?</h3>
+        <div class="uyum-select-wrapper">
+          <span class="uyum-label" id="uyumSenLabel">Sen</span>
+          <span class="uyum-heart">💘</span>
+          <select class="uyum-select" id="uyumSelect">
+            <option value="">Bir burç seç...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="yorum-section" id="yorumSection"></div>
+  </main>
+
+  <footer>
+    <p>🔮 Hain Astrolog — Yıldızların size söylemeye cesaret edemediği şeyleri söylüyoruz.</p>
+    <p class="warning">Bu yorumlar tamamen uydurma ve eğlence amaçlıdır. Hayat kararlarınızı buna göre vermeyin. Zaten veriyorsanız da sorun sizde.</p>
+  </footer>
+
+  <div class="toast" id="toast">Kopyalandı!</div>
+
+  <script src="data/templates.js"></script>
+  <script src="data/uyumlar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
